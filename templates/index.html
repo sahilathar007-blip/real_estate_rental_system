@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+
+{% block title %}Propio - Real Estate Property & Rental Management Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- TEAM INFORMATION BANNER FOR INTERNAL EXAM -->
+    <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow">
+                <i class="fa-solid fa-building-circle-check"></i>
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-gray-900">Project 15: Real Estate Property & Rental Management System</h2>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 mt-0.5">
+                    <span class="font-bold text-blue-600">Created & Submitted by: Sahil Athar</span>
+                    <span>&bull; Database: MySQL 8.0 &bull; Tech: Python, Flask, SQL Triggers & Procedures</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <span class="px-3 py-1 bg-green-50 text-green-700 border border-green-200 rounded-full text-xs font-bold flex items-center">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-1.5"></span> Internal Exam Ready
+            </span>
+        </div>
+    </div>
+
+    <!-- TOP ROW: KPI CARDS & TIME SENSITIVE ALERTS (MATCHING MOCKUP) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        
+        <!-- CARD 1: RENT OVERDUE -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
+            <div class="flex items-center justify-between text-gray-400 text-xs font-semibold mb-2">
+                <span class="flex items-center"><i class="fa-regular fa-clock mr-1.5 text-red-500"></i> Rent overdue</span>
+                <span class="text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full font-bold">13.6% <i class="fa-solid fa-arrow-trend-up"></i></span>
+            </div>
+            <div>
+                <div class="text-2xl font-bold text-gray-900">₹{{ "{:,.2f}".format(overdue_total) }}</div>
+                <div class="text-xs text-red-500 font-semibold mt-1">{{ overdue_count }} Overdue in system</div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                <span>Grace period: 3 days</span>
+                <a href="{{ url_for('payments_view') }}" class="text-blue-600 font-medium hover:underline">Review &rarr;</a>
+            </div>
+        </div>
+
+        <!-- CARD 2: UPCOMING PAYMENTS -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
+            <div class="flex items-center justify-between text-gray-400 text-xs font-semibold mb-2">
+                <span class="flex items-center"><i class="fa-regular fa-calendar-check mr-1.5 text-blue-500"></i> Upcoming payments</span>
+                <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-bold">Scheduled</span>
+            </div>
+            <div>
+                <div class="text-2xl font-bold text-gray-900">₹{{ "{:,.2f}".format(upcoming_total) }}</div>
+                <div class="text-xs text-gray-500 mt-1">{{ upcoming_count }} Due this month</div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                <span>Next cycle: Dec 1</span>
+                <a href="{{ url_for('payments_view') }}" class="text-blue-600 font-medium hover:underline">View list &rarr;</a>
+            </div>
+        </div>
+
+        <!-- CARD 3: LEASE EXPIRES TODAY! (BLUE HIGHLIGHT CARD) -->
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 rounded-2xl shadow-md flex flex-col justify-between">
+            <div class="flex items-center justify-between text-blue-100 text-xs">
+                <span class="font-bold tracking-wide uppercase">Urgent Alert</span>
+                <span class="bg-white/20 text-white text-[11px] px-2 py-0.5 rounded-full">12:25 - 1:20 PM</span>
+            </div>
+            <div class="my-2">
+                <h3 class="text-lg font-bold leading-tight">Lease expires today!</h3>
+                <p class="text-xs text-blue-100 mt-0.5">
+                    Gulmohar Residency (Apt 4B) &bull; Rohan Mehta
+                </p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/20">
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 rounded-full bg-white text-blue-700 font-bold flex items-center justify-center text-xs">
+                        SA
+                    </div>
+                    <span class="text-xs font-medium">Sahil Athar (Managing Agent)</span>
+                </div>
+                <a href="{{ url_for('leases_view') }}" class="text-xs font-semibold bg-white text-blue-700 px-2.5 py-1 rounded-lg hover:bg-blue-50 transition">
+                    Renew
+                </a>
+            </div>
+        </div>
+
+        <!-- CARD 4: CHECK BILL / APPOINTMENT (TEAL WIDGET) -->
+        <div class="bg-gradient-to-br from-[#2EC4B6] to-[#0E9AA7] text-white p-5 rounded-2xl shadow-md flex flex-col justify-between">
+            <div class="flex items-center justify-between text-teal-100 text-xs">
+                <span class="font-bold tracking-wide uppercase">Inspection Schedule</span>
+                <span class="bg-white/20 text-white text-[11px] px-2 py-0.5 rounded-full">11:05 - 12:40 PM</span>
+            </div>
+            <div class="my-2">
+                <h3 class="text-lg font-bold leading-tight">Check bill & Utility audit</h3>
+                <p class="text-xs text-teal-50 mt-0.5">Green Valley Villa, Sector 62 &bull; Ramesh Sharma</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/20">
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 rounded-full bg-white text-teal-800 font-bold flex items-center justify-center text-xs">
+                        RS
+                    </div>
+                    <span class="text-xs font-medium">Ramesh Sharma (Owner)</span>
+                </div>
+                <a href="{{ url_for('maintenance_view') }}" class="text-xs font-semibold bg-white text-teal-800 px-2.5 py-1 rounded-lg hover:bg-teal-50 transition">
+                    Audit
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MIDDLE ROW: ANALYTICS, CHARTS & PROPERTY UNITS BREAKDOWN -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- PROPERTY UNITS DONUT CARD (3 COLS) -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-gray-900 text-base">Property Units</h3>
+                <span class="text-xs text-gray-400 font-medium">Updated Live</span>
+            </div>
+            <div class="relative flex items-center justify-center my-2">
+                <div class="w-48 h-48">
+                    <canvas id="unitsDonutChart"></canvas>
+                </div>
+                <!-- Center Total Text -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span class="text-3xl font-extrabold text-gray-900">{{ units.total_units if units.total_units else 289 }}</span>
+                    <span class="text-xs text-gray-400 font-medium">Total Units</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-4 border-t border-gray-100 mt-2">
+                <div>
+                    <div class="flex items-center justify-center text-xs text-gray-500 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mr-1.5"></span> Rented
+                    </div>
+                    <span class="font-bold text-gray-800 text-sm">194</span>
+                </div>
+                <div>
+                    <div class="flex items-center justify-center text-xs text-gray-500 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500 mr-1.5"></span> Occupied
+                    </div>
+                    <span class="font-bold text-gray-800 text-sm">72</span>
+                </div>
+                <div>
+                    <div class="flex items-center justify-center text-xs text-gray-500 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 mr-1.5"></span> Vacant
+                    </div>
+                    <span class="font-bold text-gray-800 text-sm">23</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RENTAL PAYMENTS LINE CHART (8 COLS) -->
+        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-bold text-gray-900 text-base">Rental Payments Overview</h3>
+                    <p class="text-xs text-gray-400">Cash inflow vs overdue payments</p>
+                </div>
+                <div class="flex items-center space-x-2 text-xs">
+                    <span class="px-2.5 py-1 bg-gray-100 rounded-lg text-gray-600 font-medium">Last 30 days</span>
+                    <a href="{{ url_for('payments_view') }}" class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg font-medium hover:bg-blue-100 transition">Detailed Ledger</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 mb-4 bg-gray-50/70 p-3.5 rounded-xl border border-gray-100 text-xs">
+                <div>
+                    <div class="text-gray-400 font-medium">Rental Income</div>
+                    <div class="text-lg font-bold text-gray-900 mt-0.5">₹{{ "{:,.2f}".format(total_revenue) }}</div>
+                    <span class="text-green-600 font-semibold text-[11px]"><i class="fa-solid fa-arrow-up"></i> +9.24%</span>
+                </div>
+                <div>
+                    <div class="text-gray-400 font-medium">Total Overdue</div>
+                    <div class="text-lg font-bold text-red-600 mt-0.5">₹5,245.00</div>
+                    <span class="text-red-500 font-semibold text-[11px]"><i class="fa-solid fa-arrow-up"></i> 13.6%</span>
+                </div>
+                <div>
+                    <div class="text-gray-400 font-medium">Maintenance Cost</div>
+                    <div class="text-lg font-bold text-gray-900 mt-0.5">₹{{ "{:,.2f}".format(total_maintenance) }}</div>
+                    <span class="text-blue-600 font-semibold text-[11px]">4 requests</span>
+                </div>
+            </div>
+
+            <!-- Canvas for Line Chart -->
+            <div class="h-52 w-full">
+                <canvas id="rentalPaymentsChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM ROW: REVENUE BAR CHART, PROGRESS BARS & PROPERTY CARDS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- REVENUE BARS & QUICK PROGRESS (7 COLS) -->
+        <div class="lg:col-span-7 space-y-5">
+            
+            <!-- REVENUE BAR CHART -->
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-base">Total Revenue vs Expenses</h3>
+                        <div class="text-xs text-gray-500 mt-0.5">
+                            <span class="inline-block w-2.5 h-2.5 rounded bg-blue-600 mr-1"></span> Income: ₹{{ "{:,.2f}".format(total_revenue) }}
+                            <span class="inline-block w-2.5 h-2.5 rounded bg-amber-400 ml-3 mr-1"></span> Expenses: ₹{{ "{:,.2f}".format(total_maintenance) }}
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-400 font-medium">Last 1 Year</span>
+                </div>
+                <div class="h-44 w-full">
+                    <canvas id="revenueBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- PAYMENT DUE & PROGRESS BAR WIDGETS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Rent Received Progress -->
+                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-xs text-gray-500">
+                        <span class="font-semibold text-gray-700">Rent received</span>
+                        <span>₹1,50,000 Due this month</span>
+                    </div>
+                    <div class="my-3">
+                        <div class="text-xl font-bold text-gray-900">₹44,000.00</div>
+                        <div class="w-full bg-gray-100 rounded-full h-2.5 mt-2 overflow-hidden">
+                            <div class="bg-emerald-500 h-2.5 rounded-full" style="width: 29%"></div>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-gray-400">Collected on schedule</div>
+                </div>
+
+                <!-- Payment Due Quick Receive -->
+                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-xs text-gray-500">
+                        <span class="font-semibold text-gray-700">Payment Due</span>
+                        <span class="text-blue-600 font-bold">Invoices</span>
+                    </div>
+                    <div class="my-2">
+                        <div class="text-xl font-bold text-gray-900">₹1,47,000.00</div>
+                        <p class="text-xs text-gray-400 mt-0.5">Active portfolio balance</p>
+                    </div>
+                    <a href="{{ url_for('payments_view') }}" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-center text-xs font-semibold flex items-center justify-center transition">
+                        <i class="fa-solid fa-receipt mr-1.5"></i> Receive Payment
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE: PROPERTY SHOWCASE & ACTIONS (5 COLS - MATCHING SCREENSHOT) -->
+        <div class="lg:col-span-5 space-y-4">
+            
+            <!-- ACTION BUTTONS: + ADD PROPERTY / CUSTOMISE -->
+            <div class="flex items-center space-x-3">
+                <a href="{{ url_for('properties_view') }}" class="flex-1 py-3 bg-gray-900 hover:bg-black text-white rounded-xl text-center text-sm font-semibold shadow-md flex items-center justify-center transition">
+                    <i class="fa-solid fa-plus mr-2"></i> Add Property
+                </a>
+                <a href="{{ url_for('leases_view') }}" class="py-3 px-4 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl text-sm font-medium transition flex items-center">
+                    <i class="fa-solid fa-sliders mr-1.5 text-gray-400"></i> New Lease
+                </a>
+            </div>
+
+            <!-- PROPERTY CARD 1: GULMOHAR RESIDENCY (LUCKNOW) -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-4">
+                <div class="flex space-x-4">
+                    <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=300&q=80" 
+                         alt="Gulmohar Residency" class="w-24 h-24 rounded-xl object-cover">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Occupied</span>
+                            <span class="text-xs text-gray-400 font-medium">Verified Unit</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-gray-900 truncate mt-1">Gulmohar Residency (Apt 4B)</h4>
+                        <p class="text-xs text-gray-500 truncate flex items-center mt-0.5">
+                            <i class="fa-solid fa-location-dot mr-1 text-gray-400"></i> Gomti Nagar, Lucknow, UP
+                        </p>
+                        <div class="text-xs text-gray-600 mt-1">Owner: <span class="font-semibold text-gray-800">Ramesh Sharma</span></div>
+                        <div class="text-sm font-extrabold text-gray-900 mt-1">₹22,000.00 <span class="text-xs font-normal text-gray-400">/mo</span></div>
+                    </div>
+                </div>
+                <!-- Quick Sub-actions -->
+                <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-100 text-center text-xs font-medium text-gray-600">
+                    <a href="{{ url_for('leases_view') }}" class="py-1 hover:text-blue-600 hover:bg-gray-50 rounded-lg transition">
+                        <i class="fa-solid fa-users text-gray-400 mr-1"></i> Tenant
+                    </a>
+                    <a href="{{ url_for('payments_view') }}" class="py-1 hover:text-blue-600 hover:bg-gray-50 rounded-lg transition">
+                        <i class="fa-solid fa-calculator text-gray-400 mr-1"></i> Ledger
+                    </a>
+                    <a href="{{ url_for('maintenance_view') }}" class="py-1 hover:text-blue-600 hover:bg-gray-50 rounded-lg transition">
+                        <i class="fa-solid fa-tools text-gray-400 mr-1"></i> Repairs
+                    </a>
+                </div>
+            </div>
+
+            <!-- PROPERTY CARD 2: SHIVALIK LUXURY VILLA (MUMBAI) -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-4">
+                <div class="flex space-x-4">
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=300&q=80" 
+                         alt="Shivalik Villa" class="w-24 h-24 rounded-xl object-cover">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Villa</span>
+                            <span class="text-xs text-gray-400 font-medium">Bandra, Mumbai</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-gray-900 truncate mt-1">Shivalik Luxury Villa</h4>
+                        <p class="text-xs text-gray-500 truncate flex items-center mt-0.5">
+                            <i class="fa-solid fa-user-check mr-1 text-gray-400"></i> Tenant: Neha Kapoor
+                        </p>
+                        <div class="text-xs text-gray-600 mt-1">Owner: <span class="font-semibold text-gray-800">Rajesh Verma</span></div>
+                        <div class="text-sm font-extrabold text-gray-900 mt-1">₹1,25,000.00 <span class="text-xs font-normal text-gray-400">/mo</span></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-100 text-center text-xs font-medium text-gray-600">
+                    <span class="py-1 text-gray-500"><i class="fa-solid fa-bed mr-1 text-gray-400"></i> 3 BHK &bull; 2.5 Baths</span>
+                    <a href="{{ url_for('properties_view') }}" class="py-1 text-blue-600 font-semibold hover:underline">Manage Listing &rarr;</a>
+                </div>
+            </div>
+
+            <!-- SINGLE UNIT TYPE NOTE (MATCHING SCREENSHOT) -->
+            <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200 text-xs text-gray-500 flex items-start space-x-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 mt-1 shrink-0"></span>
+                <div>
+                    <span class="font-bold text-gray-800">Single Unit Type:</span> Single family homes ($250) and condominium properties rented as single units per syllabus guidelines.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 1. Property Units Donut Chart
+    const ctxUnits = document.getElementById('unitsDonutChart').getContext('2d');
+    new Chart(ctxUnits, {
+        type: 'doughnut',
+        data: {
+            labels: ['Rented', 'Occupied', 'Vacant'],
+            datasets: [{
+                data: [194, 72, 23],
+                backgroundColor: ['#4361EE', '#8338EC', '#10B981'],
+                borderWidth: 0,
+                cutout: '76%'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // 2. Rental Payments Line Chart
+    const ctxPayments = document.getElementById('rentalPaymentsChart').getContext('2d');
+    new Chart(ctxPayments, {
+        type: 'line',
+        data: {
+            labels: ['Feb 7', 'Feb 8', 'Feb 9', 'Feb 10', 'Feb 11', 'Feb 12', 'Feb 13'],
+            datasets: [
+                {
+                    label: 'Rent Paid (₹)',
+                    data: [4200, 5100, 4800, 9245, 6800, 8100, 9245],
+                    borderColor: '#4361EE',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#4361EE'
+                },
+                {
+                    label: 'Overdue (₹)',
+                    data: [1200, 1800, 2400, 5245, 4100, 3200, 1450],
+                    borderColor: '#EF4444',
+                    borderDash: [5, 5],
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.35,
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', align: 'end' } },
+            scales: {
+                y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => '₹' + v } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // 3. Revenue Bar Chart
+    const ctxRevenue = document.getElementById('revenueBarChart').getContext('2d');
+    new Chart(ctxRevenue, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+                {
+                    label: 'Rental Income (₹)',
+                    data: [8200, 8400, 8900, 9100, 9300, 9150, 9400, 9200, 9500, 9245, 9600, 9800],
+                    backgroundColor: '#4361EE',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Expenses (₹)',
+                    data: [2100, 2400, 1800, 2300, 2100, 1950, 2500, 2200, 2100, 2257, 2400, 2100],
+                    backgroundColor: '#F59E0B',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { grid: { color: '#F3F4F6' }, ticks: { callback: v => '₹' + v } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+{% endblock %}

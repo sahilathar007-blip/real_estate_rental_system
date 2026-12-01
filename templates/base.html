@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Propio - Real Estate Property & Rental Management System{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4361EE',
+                        brandBlue: '#3A0CA3',
+                        brandAccent: '#4CC9F0',
+                        brandDark: '#1E1E2F',
+                        surface: '#F8F9FD',
+                        cardBg: '#FFFFFF',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="bg-[#F0F2F9] text-gray-800 flex h-screen overflow-hidden">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col justify-between p-5 z-20 shrink-0">
+        <div>
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 mb-8 px-2">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white text-xl shadow-md">
+                    <i class="fa-solid fa-building-circle-check"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-gray-900">Propio</h1>
+                    <p class="text-xs text-gray-400 font-medium">Rental Management</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1.5 text-sm font-medium">
+                <a href="{{ url_for('index') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl transition {% if request.endpoint == 'index' %}bg-blue-50 text-blue-600 font-semibold shadow-sm{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                    <i class="fa-solid fa-border-all w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('properties_view') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl transition {% if request.endpoint == 'properties_view' %}bg-blue-50 text-blue-600 font-semibold shadow-sm{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                    <i class="fa-solid fa-house-chimney w-5"></i>
+                    <span>Properties</span>
+                </a>
+                <a href="{{ url_for('leases_view') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl transition {% if request.endpoint == 'leases_view' %}bg-blue-50 text-blue-600 font-semibold shadow-sm{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                    <i class="fa-solid fa-file-contract w-5"></i>
+                    <span>Leases & Tenancy</span>
+                </a>
+                <a href="{{ url_for('payments_view') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl transition {% if request.endpoint == 'payments_view' %}bg-blue-50 text-blue-600 font-semibold shadow-sm{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                    <i class="fa-solid fa-wallet w-5"></i>
+                    <span>Payments & Deposits</span>
+                </a>
+                <a href="{{ url_for('maintenance_view') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl transition {% if request.endpoint == 'maintenance_view' %}bg-blue-50 text-blue-600 font-semibold shadow-sm{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                    <i class="fa-solid fa-screwdriver-wrench w-5"></i>
+                    <span>Maintenance & Costs</span>
+                </a>
+                <a href="{{ url_for('sql_runner') }}" class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl transition {% if request.endpoint == 'sql_runner' %}bg-indigo-50 text-indigo-600 font-semibold shadow-sm{% else %}text-indigo-600 bg-indigo-50/50 hover:bg-indigo-100/60{% endif %}">
+                    <i class="fa-solid fa-terminal w-5"></i>
+                    <span>SQL Viva Runner</span>
+                    <span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded font-bold ml-auto">EXAM</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- DB Status Card in Sidebar -->
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 text-xs">
+            <div class="flex items-center justify-between mb-2">
+                <span class="font-semibold text-gray-700">Database Engine</span>
+                {% if db_mode == 'MYSQL' %}
+                <span class="flex items-center text-green-600 font-bold">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-1.5"></span> MySQL 8.0
+                </span>
+                {% else %}
+                <span class="flex items-center text-amber-600 font-bold" title="Port 3306 offline, using local fallback">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span> SQLite Demo
+                </span>
+                {% endif %}
+            </div>
+            <p class="text-gray-500 text-[11px] leading-relaxed">
+                {% if db_mode == 'MYSQL' %}
+                Connected to <b>{{ mysql_config.database }}</b> on port {{ mysql_config.port }}.
+                {% else %}
+                MySQL 3306 stopped. Running SQLite simulation with full data. Run <code>setup_database.py</code> to connect MySQL.
+                {% endif %}
+            </p>
+            {% if db_mode == 'MYSQL' %}
+            <button onclick="syncMySQLData()" class="mt-2 w-full py-1.5 bg-blue-50 border border-blue-200 hover:bg-blue-100 rounded-lg text-blue-700 font-semibold text-center transition">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Sync Indian Rents to MySQL
+            </button>
+            {% endif %}
+            <button onclick="openConfigModal()" class="mt-2 w-full py-1.5 bg-white border border-gray-300 hover:bg-gray-100 rounded-lg text-gray-700 font-medium text-center transition">
+                <i class="fa-solid fa-gear mr-1"></i> Configure MySQL
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        <!-- TOPBAR -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 z-10 shrink-0">
+            <!-- Search Bar & Project Badge -->
+            <div class="flex items-center space-x-4">
+                <div class="relative w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-sm"></i>
+                    <input type="text" placeholder="Search property, tenant, or invoice..." 
+                           class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500 transition">
+                </div>
+                <div class="hidden xl:flex items-center space-x-2 text-xs bg-blue-50 border border-blue-200 text-blue-800 px-3 py-1.5 rounded-xl font-semibold">
+                    <i class="fa-solid fa-graduation-cap text-blue-600"></i>
+                    <span>DBMS Internal Exam Project &bull; Submitted by: <b class="text-blue-900">Sahil Athar</b></span>
+                </div>
+            </div>
+
+            <!-- Top Right: Notifications & User profile (Sahil Athar) -->
+            <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-3 text-gray-500">
+                    <button class="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center relative">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                    <button class="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center">
+                        <i class="fa-regular fa-message"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center space-x-3 border-l border-gray-200 pl-5">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow">
+                        SA
+                    </div>
+                    <div class="text-left hidden sm:block">
+                        <div class="text-sm font-bold text-gray-900">Sahil Athar</div>
+                        <div class="text-xs text-blue-600 font-semibold">Project Lead &bull; Admin</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        <div class="px-8 pt-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="p-4 mb-3 rounded-xl text-sm font-medium flex items-center justify-between {% if category == 'success' %}bg-green-50 text-green-800 border border-green-200{% elif category == 'danger' %}bg-red-50 text-red-800 border border-red-200{% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+                            <span><i class="fa-solid fa-circle-info mr-2"></i> {{ message }}</span>
+                            <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- VIEW SPECIFIC CONTENT -->
+        <main class="flex-1 overflow-y-auto p-8">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- MYSQL CONFIG MODAL -->
+    <div id="configModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-900 flex items-center">
+                    <i class="fa-solid fa-database text-blue-600 mr-2"></i> MySQL Connection
+                </h3>
+                <button onclick="closeConfigModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+                Connect your local MySQL Server 8.0 or XAMPP. The default user is <code>root</code> with port <code>3306</code>.
+            </p>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Host</label>
+                    <input id="cfg_host" type="text" value="{{ mysql_config.host }}" class="w-full px-3 py-2 border rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Port</label>
+                    <input id="cfg_port" type="number" value="{{ mysql_config.port }}" class="w-full px-3 py-2 border rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">User</label>
+                    <input id="cfg_user" type="text" value="{{ mysql_config.user }}" class="w-full px-3 py-2 border rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Password</label>
+                    <input id="cfg_password" type="password" placeholder="Leave empty if none" class="w-full px-3 py-2 border rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Database Name</label>
+                    <input id="cfg_db" type="text" value="{{ mysql_config.database }}" class="w-full px-3 py-2 border rounded-lg text-sm">
+                </div>
+            </div>
+            <div id="cfg_status" class="mt-3 text-xs hidden"></div>
+            <div class="mt-5 flex justify-end space-x-3">
+                <button onclick="closeConfigModal()" class="px-4 py-2 border rounded-xl text-gray-600 hover:bg-gray-50 text-sm">Cancel</button>
+                <button onclick="testAndSaveConnection()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium text-sm">Test & Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openConfigModal() { document.getElementById('configModal').classList.remove('hidden'); }
+        function closeConfigModal() { document.getElementById('configModal').classList.add('hidden'); }
+
+        async function testAndSaveConnection() {
+            const statusDiv = document.getElementById('cfg_status');
+            statusDiv.classList.remove('hidden');
+            statusDiv.innerHTML = '<span class="text-blue-600"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Testing connection...</span>';
+
+            const payload = {
+                host: document.getElementById('cfg_host').value,
+                port: document.getElementById('cfg_port').value,
+                user: document.getElementById('cfg_user').value,
+                password: document.getElementById('cfg_password').value,
+                database: document.getElementById('cfg_db').value
+            };
+
+            try {
+                const res = await fetch('/api/test-mysql', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    statusDiv.innerHTML = '<span class="text-green-600 font-bold"><i class="fa-solid fa-circle-check mr-1"></i> Connected to MySQL! Syncing rents...</span>';
+                    // Auto-sync Indian rents to MySQL
+                    try { await fetch('/api/sync-mysql-data', {method: 'POST'}); } catch(e){}
+                    setTimeout(() => window.location.reload(), 800);
+                } else {
+                    statusDiv.innerHTML = `<span class="text-red-600 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i> Failed: ${data.error}</span>`;
+                }
+            } catch (err) {
+                statusDiv.innerHTML = `<span class="text-red-600">Connection error: ${err}</span>`;
+            }
+        }
+
+        async function syncMySQLData() {
+            try {
+                const res = await fetch('/api/sync-mysql-data', {method: 'POST'});
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                    window.location.reload();
+                } else {
+                    alert("Error: " + data.message);
+                }
+            } catch (err) {
+                alert("Sync error: " + err);
+            }
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

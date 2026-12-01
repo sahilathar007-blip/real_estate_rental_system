@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}SQL Viva Runner & Query Console - Propio{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-2">
+                <h2 class="text-2xl font-bold text-gray-900">SQL Viva Runner & Query Console</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700 border border-blue-200">
+                    Internal Exam Ready
+                </span>
+            </div>
+            <p class="text-sm text-gray-500">Demonstrate syllabus queries, joins, date math, views, triggers, and ACID transactions live to examiners</p>
+        </div>
+        <div class="text-xs text-gray-500 bg-white border border-gray-200 px-3 py-2 rounded-xl flex items-center">
+            <span class="font-bold text-gray-800 mr-1.5">Engine:</span> 
+            {% if db_mode == 'MYSQL' %}
+            <span class="text-green-600 font-bold"><i class="fa-solid fa-circle-check"></i> MySQL 8.0</span>
+            {% else %}
+            <span class="text-amber-600 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> SQLite Demo Mode</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PRESET EXAM QUERIES (CLICK TO POPULATE & RUN) -->
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Quick Viva Queries (Click to load):
+        </h3>
+        <div class="flex flex-wrap gap-2 text-xs">
+            {% for pq in preset_queries %}
+            <button onclick="loadQuery({{ loop.index0 }})" 
+                    class="px-3 py-2 bg-gray-50 hover:bg-blue-50 hover:text-blue-600 border border-gray-200 hover:border-blue-200 rounded-xl font-medium transition text-left">
+                {{ pq.name }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- SQL QUERY EDITOR FORM -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <form method="POST" action="{{ url_for('sql_runner') }}" class="space-y-4">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center">
+                        <i class="fa-solid fa-code text-blue-600 mr-2"></i> SQL Statement
+                    </label>
+                    <span class="text-xs text-gray-400 font-mono">Supports SELECT, JOIN, GROUP BY, DML</span>
+                </div>
+                <textarea id="sql_input" name="sql_query" rows="5" required 
+                          class="w-full p-4 font-mono text-xs md:text-sm bg-gray-900 text-green-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 border border-gray-800">{{ executed_sql if executed_sql else "SELECT p.property_id, p.title, pt.type_name, CONCAT(o.first_name, ' ', o.last_name) AS owner, p.monthly_rent, p.availability_status FROM PROPERTY p JOIN PROPERTY_TYPE pt ON p.type_id = pt.type_id JOIN OWNER o ON p.owner_id = o.owner_id;" }}</textarea>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-400">Press <b>Run Query</b> to execute against the active database engine.</span>
+                <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-md flex items-center transition">
+                    <i class="fa-solid fa-play mr-2"></i> Run Query
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ERROR BANNER -->
+    {% if error_msg %}
+    <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-800 font-mono">
+        <div class="font-bold flex items-center mb-1">
+            <i class="fa-solid fa-triangle-exclamation mr-2 text-red-600 text-sm"></i> Execution Aborted / Exception:
+        </div>
+        <p class="whitespace-pre-wrap">{{ error_msg }}</p>
+    </div>
+    {% endif %}
+
+    <!-- QUERY RESULTS TABLE -->
+    {% if query_result is not none %}
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+            <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-bold text-gray-800">Result Set ({{ query_result|length }} rows)</span>
+            </div>
+            <span class="text-xs text-gray-400 font-mono">Execution time: {{ duration_ms }} ms</span>
+        </div>
+
+        {% if query_result|length > 0 %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-gray-100/70 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider">
+                        {% for col in query_result[0].keys() %}
+                        <th class="py-3 px-4 font-mono">{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-gray-700">
+                    {% for row in query_result %}
+                    <tr class="hover:bg-blue-50/40 transition">
+                        {% for val in row.values() %}
+                        <td class="py-3 px-4 font-mono">
+                            {% if val is none %}
+                            <span class="text-gray-300 italic">NULL</span>
+                            {% else %}
+                            {{ val }}
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center text-xs text-gray-400">
+            <i class="fa-solid fa-inbox text-2xl text-gray-300 mb-2 block"></i>
+            Query executed successfully. 0 rows returned.
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Preset queries data for JS -->
+<script>
+    const presets = {{ preset_queries|tojson }};
+    function loadQuery(index) {
+        if (presets[index]) {
+            document.getElementById('sql_input').value = presets[index].sql;
+        }
+    }
+</script>
+{% endblock %}
